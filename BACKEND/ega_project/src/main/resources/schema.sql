@@ -1,0 +1,1 @@
+-- Intentionally left blank: database is managed externally.
