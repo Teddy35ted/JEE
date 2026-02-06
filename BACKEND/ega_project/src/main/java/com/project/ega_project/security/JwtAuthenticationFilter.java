@@ -2,6 +2,8 @@ package com.project.ega_project.security;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,6 +18,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
@@ -39,9 +43,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         jwt = authHeader.substring(7);
         try {
             username = jwtService.extractUsername(jwt);
-            System.out.println("JwtAuthenticationFilter: Username extrait du token: " + username);
+            // SECURITY FIX: Use proper logging instead of System.out
+            log.debug("Processing authentication for user: {}", username);
         } catch (Exception e) {
-            System.err.println("JwtAuthenticationFilter: Erreur extraction username: " + e.getMessage());
+            // SECURITY FIX: Don't log sensitive details, use proper logging
+            log.warn("Failed to extract username from token: {}", e.getClass().getSimpleName());
             filterChain.doFilter(request, response);
             return;
         }
@@ -54,9 +60,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         userDetails, null, userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
-                System.out.println("JwtAuthenticationFilter: Authentification réussie pour: " + username);
+                log.debug("Authentication successful for user: {}", username);
             } else if (!userDetails.isEnabled()) {
-                System.out.println("JwtAuthenticationFilter: Utilisateur désactivé, accès refusé: " + username);
+                log.warn("Access denied for disabled user: {}", username);
             }
         }
         filterChain.doFilter(request, response);

@@ -1,5 +1,6 @@
 package com.project.ega_project.web;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,23 +16,32 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.project.ega_project.dto.AdminProfileDTO;
 import com.project.ega_project.dto.ClientAdminDTO;
+import com.project.ega_project.dto.UpdateAdminProfileRequest;
 import com.project.ega_project.entity.Client;
 import com.project.ega_project.entity.Compte;
 import com.project.ega_project.entity.Transaction;
+import com.project.ega_project.entity.Utilisateur;
 import com.project.ega_project.repository.ClientRepository;
 import com.project.ega_project.repository.CompteRepository;
 import com.project.ega_project.repository.TransactionRepository;
+import com.project.ega_project.repository.UtilisateurRepository;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -46,6 +56,9 @@ public class AdminController {
 
     @Autowired
     private TransactionRepository transactionRepository;
+
+    @Autowired
+    private UtilisateurRepository utilisateurRepository;
 
     /**
      * Récupérer tous les clients avec pagination et informations optimisées
@@ -335,5 +348,176 @@ public class AdminController {
         response.put("clientId", String.valueOf(id));
 
         return ResponseEntity.ok(response);
+    }
+    
+    /**
+     * Récupérer le profil de l'administrateur connecté
+     */
+    @GetMapping("/profile")
+    public ResponseEntity<AdminProfileDTO> getAdminProfile() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        
+        Utilisateur utilisateur = utilisateurRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvé"));
+        
+        Client client = utilisateur.getClient();
+        if (client == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profil client non trouvé");
+        }
+        
+        AdminProfileDTO profile = new AdminProfileDTO(
+            utilisateur.getId(),
+            client.getNom(),
+            client.getPrenom(),
+            utilisateur.getEmail(),
+            utilisateur.getUsername(),
+            client.getTelephone(),
+            client.getAdresse()
+        );
+        
+        return ResponseEntity.ok(profile);
+    }
+    
+    /**
+     * Mettre à jour le profil de l'administrateur connecté
+     */
+    @PutMapping("/profile")
+    @Transactional
+    public ResponseEntity<AdminProfileDTO> updateAdminProfile(@Valid @RequestBody UpdateAdminProfileRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        
+        Utilisateur utilisateur = utilisateurRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur non trouvé"));
+        
+        Client client = utilisateur.getClient();
+        if (client == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profil client non trouvé");
+        }
+        
+        // Mettre à jour les informations du client
+        client.setNom(request.getNom());
+        client.setPrenom(request.getPrenom());
+        client.setTelephone(request.getTelephone());
+        client.setAdresse(request.getAdresse());
+        
+        // Sauvegarder les modifications
+        clientRepository.save(client);
+        
+        AdminProfileDTO profile = new AdminProfileDTO(
+            utilisateur.getId(),
+            client.getNom(),
+            client.getPrenom(),
+            utilisateur.getEmail(),
+            utilisateur.getUsername(),
+            client.getTelephone(),
+            client.getAdresse()
+        );
+        
+        return ResponseEntity.ok(profile);
+    }
+    
+    /**
+     * Activer ou désactiver un client
+     */
+    @PutMapping("/clients/{id}/toggle-status")
+    @Transactional
+    @CacheEvict(value = {"adminClients", "clientActivities", "adminStatistics"}, allEntries = true)
+    public ResponseEntity<Map<String, Object>> toggleClientStatus(@PathVariable Long id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client non trouvé"));
+        
+        // Empêcher la désactivation d'un compte admin
+        if (client.getEmail() != null && 
+            (client.getEmail().equalsIgnoreCase("tedkouevi601@gmail.com") || 
+             client.getEmail().equalsIgnoreCase("admin@ega.com") ||
+             client.getEmail().toLowerCase().contains("admin@"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Impossible de désactiver un compte administrateur");
+        }
+        
+        // Inverser le statut actif
+        boolean newStatus = !client.getActif();
+        client.setActif(newStatus);
+        clientRepository.save(client);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", newStatus ? "Client activé avec succès" : "Client désactivé avec succès");
+        response.put("clientId", id);
+        response.put("actif", newStatus);
+        
+        return ResponseEntity.ok(response);
+    }
+    
+    /**
+     * Clôturer un compte bancaire
+     */
+    @PutMapping("/comptes/{numeroIban}/cloture")
+    @Transactional
+    @CacheEvict(value = {"adminClients", "clientActivities", "adminStatistics"}, allEntries = true)
+    public ResponseEntity<Map<String, String>> cloturerCompte(@PathVariable String numeroIban) {
+        Compte compte = compteRepository.findByNumeroIban(numeroIban)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Compte non trouvé"));
+        
+        if (!compte.getActif()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ce compte est déjà clôturé");
+        }
+        
+        // Vérifier que le solde est à zéro ou proche de zéro
+        if (compte.getSolde().abs().compareTo(new BigDecimal("0.01")) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, 
+                "Impossible de clôturer un compte avec un solde non nul. Solde actuel: " + compte.getSolde() + " FCFA");
+        }
+        
+        // Clôturer le compte
+        compte.setActif(false);
+        compteRepository.save(compte);
+        
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Compte clôturé avec succès");
+        response.put("numeroIban", numeroIban);
+        response.put("statut", "CLOTURE");
+        
+        return ResponseEntity.ok(response);
+    }
+    
+    /**
+     * Récupérer les statistiques d'activité pour le graphique (par mois)
+     */
+    @GetMapping("/statistics/activity")
+    public ResponseEntity<List<Map<String, Object>>> getActivityStatistics(
+            @RequestParam(defaultValue = "12") int months) {
+        
+        java.time.LocalDateTime endDate = java.time.LocalDateTime.now();
+        java.time.LocalDateTime startDate = endDate.minusMonths(months);
+        
+        List<Transaction> transactions = transactionRepository.findAll().stream()
+            .filter(t -> {
+                java.time.LocalDateTime transactionDate = t.getDateOperation();
+                return transactionDate.isAfter(startDate) && transactionDate.isBefore(endDate);
+            })
+            .collect(Collectors.toList());
+        
+        // Grouper par mois
+        Map<String, Long> activityByMonth = new HashMap<>();
+        java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM");
+        
+        for (Transaction transaction : transactions) {
+            String monthKey = transaction.getDateOperation().format(formatter);
+            activityByMonth.put(monthKey, activityByMonth.getOrDefault(monthKey, 0L) + 1);
+        }
+        
+        // Trier par date et créer la liste de résultats
+        List<Map<String, Object>> activityData = activityByMonth.entrySet().stream()
+            .sorted(Map.Entry.comparingByKey())
+            .map(entry -> {
+                Map<String, Object> data = new HashMap<>();
+                data.put("month", entry.getKey());
+                data.put("count", entry.getValue());
+                return data;
+            })
+            .collect(Collectors.toList());
+        
+        return ResponseEntity.ok(activityData);
     }
 }

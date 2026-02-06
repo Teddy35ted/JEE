@@ -56,36 +56,6 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("Utilisateur admin créé: admin/admin123");
         }
 
-        // Créer un utilisateur client de test
-        if (!utilisateurRepository.findByUsername("testclient").isPresent()) {
-            // Créer le client test
-            Client testClient = new Client();
-            testClient.setNom("Client");
-            testClient.setPrenom("Test");
-            testClient.setEmail("client@test.com");
-            testClient.setDateNaissance(java.time.LocalDate.of(1995, 5, 15));
-            testClient.setSexe(Sexe.M);
-            testClient.setAdresse("Test Address");
-            // Numéro au format valide
-            testClient.setTelephone("+33 06 07 08 09 10");
-            testClient.setNationalite("Test");
-            
-            testClient = clientRepository.save(testClient);
-
-            // Créer l'utilisateur test
-            Utilisateur testUser = new Utilisateur();
-            testUser.setUsername("testclient");
-            testUser.setPassword(passwordEncoder.encode("password123"));
-            testUser.setEmail("client@test.com");
-            testUser.setRole(Role.ROLE_CLIENT);
-            testUser.setClient(testClient);
-            testUser.setEnabled(true);
-            
-            utilisateurRepository.save(testUser);
-            
-            System.out.println("Utilisateur client créé: testclient/password123");
-        }
-
         // Créer l'administrateur Ted KOUEVI
         if (!utilisateurRepository.findByUsername("Prime").isPresent()) {
             // Vérifier que l'email n'est pas déjà utilisé

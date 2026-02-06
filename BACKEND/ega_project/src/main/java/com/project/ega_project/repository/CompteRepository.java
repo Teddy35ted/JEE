@@ -13,6 +13,11 @@ import com.project.ega_project.entity.Compte;
 public interface CompteRepository extends JpaRepository<Compte, Long> {
     Optional<Compte> findByNumeroCompte(String numeroCompte);
     
+    // Alias pour IBAN (utilise numeroCompte)
+    default Optional<Compte> findByNumeroIban(String numeroIban) {
+        return findByNumeroCompte(numeroIban);
+    }
+    
     @Query("SELECT c FROM Compte c LEFT JOIN FETCH c.proprietaire WHERE c.proprietaire = :client")
     List<Compte> findByProprietaire(@Param("client") Client client);
     

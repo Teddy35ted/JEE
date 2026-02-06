@@ -1,248 +1,166 @@
-# 🏦 Projet EGA Banking - Système de Gestion Bancaire
+# 🏦 Système Bancaire EGA - Guide Complet
 
-Application bancaire complète développée avec Spring Boot (Backend) et Angular (Frontend).
-
----
-
-## 📋 Structure du Projet
-
-```
-PROJET JEE/
-├── BACKEND/
-│   └── ega_project/          # API Spring Boot
-│       ├── clean-database.ps1       # Script PowerShell de nettoyage
-│       ├── clean-database.bat       # Script Batch de nettoyage
-│       ├── GUIDE_NETTOYAGE_BDD.md  # Documentation nettoyage
-│       └── README.md                # Documentation backend
-│
-├── FRONTEND/
-│   └── ega_project/          # Application Angular
-│       └── README.md                # Documentation frontend
-│
-├── demarrer.bat              # Script de démarrage rapide
-└── MODIFICATIONS_20260112.md # Dernières modifications
-```
+## 📖 Qu'est-ce que c'est ?
+Une application bancaire complète qui permet aux clients de gérer leurs comptes et à l'administration de superviser toutes les opérations. L'application fonctionne sur deux parties : 
+- **Le serveur (Backend)** : gère les données et la logique métier
+- **L'interface web (Frontend)** : ce que vous voyez et utilisez dans votre navigateur
 
 ---
 
-## 🚀 Démarrage Rapide
+## 🚀 Comment démarrer l'application
 
-### Option 1 : Script Automatisé (Windows)
-
-```cmd
-demarrer.bat all
-```
-
-Cela va :
-1. Nettoyer la base de données
-2. Vérifier la configuration
-3. Compiler le projet
-4. Démarrer le backend
-
-### Option 2 : Manuel
-
-**Backend** :
+### Étape 1 : Démarrer le serveur (Backend)
+Ouvrez un terminal et tapez :
 ```bash
 cd BACKEND\ega_project
 mvn clean spring-boot:run
 ```
+Le serveur sera accessible sur : http://localhost:8080
 
-**Frontend** :
+### Étape 2 : Démarrer l'interface web (Frontend)
+Ouvrez un autre terminal et tapez :
 ```bash
 cd FRONTEND\ega_project
 ng serve
 ```
+L'application sera accessible sur : http://localhost:4200
 
 ---
 
-## 📝 Dernières Modifications (12 janvier 2026)
+## 👤 Ce que les clients peuvent faire
 
-### ✅ 1. Statut Actif par Défaut
-Les clients sont maintenant **actifs par défaut** lors de la création de leur compte.
+### Se connecter et gérer leur compte
+- **Connexion sécurisée** : Entrez votre nom d'utilisateur et votre mot de passe pour accéder à votre espace
+- **Voir/masquer le mot de passe** : Bouton avec icône œil pour afficher ou cacher votre mot de passe
+- **Changer de mot de passe** : Possibilité de modifier votre mot de passe à tout moment
+- **Fichiers :** [AuthService](FRONTEND/ega_project/src/app/services/auth.service.ts) | [LoginComponent](FRONTEND/ega_project/src/app/auth/login.component.ts)
 
-### ✅ 2. Durée du Token JWT : 24 heures
-La durée de validité des tokens a été réduite de **7 jours à 24 heures** pour améliorer la sécurité.
+### Tableau de bord personnel
+- **Vue d'ensemble** : Voir rapidement tous vos comptes et leur solde total
+- **Statistiques** : Graphiques de vos dépenses et revenus du mois
+- **Actualisation rapide** : Les données sont mises en cache pour un affichage instantané
+- **Fichier :** [DashboardComponent](FRONTEND/ega_project/src/app/dashboard/dashboard.component.ts)
 
-### ✅ 3. Scripts de Nettoyage BDD
-Deux scripts facilitent le nettoyage de la base de données :
-- `BACKEND/ega_project/clean-database.ps1` (PowerShell)
-- `BACKEND/ega_project/clean-database.bat` (Batch)
+### Vos comptes bancaires
+- **Liste de vos comptes** : Tous vos comptes avec leur numéro IBAN togolais (commence par TG53)
+- **Détails de chaque compte** : Type de compte, solde actuel, date d'ouverture
+- **Historique complet** : Toutes les opérations effectuées sur chaque compte
+- **Fichiers :** [ComptesComponent](FRONTEND/ega_project/src/app/comptes/comptes.component.ts) | [CompteService](BACKEND/ega_project/src/main/java/com/project/ega_project/service/CompteService.java)
 
-📖 **Détails complets** : [`MODIFICATIONS_20260112.md`](MODIFICATIONS_20260112.md)
+### Effectuer des opérations
+- **Déposer de l'argent** : Ajouter de l'argent sur votre compte
+- **Retirer de l'argent** : Retirer de l'argent de votre compte
+- **Faire un virement** : 
+  - Vers vos propres comptes (transfert interne)
+  - Vers les comptes d'autres personnes (transfert externe)
+- **Fichier :** [OperationsComponent](FRONTEND/ega_project/src/app/operations/operations.component.ts)
 
----
-
-## 🗑️ Nettoyage de la Base de Données
-
-Pour supprimer tous les clients de test et ne garder que l'admin :
-
-**PowerShell** :
-```powershell
-cd BACKEND\ega_project
-.\clean-database.ps1
-```
-
-**Batch** :
-```cmd
-cd BACKEND\ega_project
-clean-database.bat
-```
-
-📖 **Guide complet** : [`BACKEND/ega_project/GUIDE_NETTOYAGE_BDD.md`](BACKEND/ega_project/GUIDE_NETTOYAGE_BDD.md)
+### Gérer votre profil
+- **Modifier vos informations** : Nom, prénom, adresse, téléphone, etc.
+- **Changer votre mot de passe** : Avec affichage/masquage pour éviter les erreurs
+- **Fichier :** [ProfileComponent](FRONTEND/ega_project/src/app/profile/profile.component.ts)
 
 ---
 
-## 🔐 Authentification et Sécurité
+## 🔐 Ce que les administrateurs peuvent faire
 
-- **JWT** : Tokens valides pendant 24 heures
-- **Rôles** : `ROLE_CLIENT`, `ROLE_ADMIN`
-- **Email admin** : `tedkouevi601@gmail.com` (protégé)
-- **Statut client** : Actif par défaut, modifiable par l'admin
-- **Vérification** : Statut vérifié à chaque requête
+### Tableau de bord administrateur
+- **Vue globale du système** : 
+  - Nombre total de clients inscrits
+  - Nombre total de comptes ouverts
+  - Nombre de transactions effectuées
+- **Actualisation automatique** : Les chiffres se mettent à jour en temps réel
+- **Fichiers :** [AdminDashboardComponent](FRONTEND/ega_project/src/app/admin/admin-dashboard.component.ts) | [DashboardController](BACKEND/ega_project/src/main/java/com/project/ega_project/controller/DashboardController.java)
 
----
+### Gérer les clients
+- **Créer de nouveaux clients** : Seul l'admin peut créer des comptes clients (inscription désactivée pour le public)
+- **Modifier les informations** : Corriger ou mettre à jour les données des clients
+- **Recherche avancée** : Trouver rapidement un client parmi 500+ clients enregistrés
+- **Fichiers :** [AdminClientsComponent](FRONTEND/ega_project/src/app/admin/admin-clients.component.ts) | [ClientController](BACKEND/ega_project/src/main/java/com/project/ega_project/controller/ClientController.java)
 
-## 📚 Documentation
+### Gérer les comptes bancaires
+- **Créer de nouveaux comptes** : Le numéro IBAN est généré automatiquement au format togolais
+- **Activer ou bloquer un compte** : Contrôle complet sur l'état des comptes
+- **Consulter et modifier** : Accès à tous les détails de tous les comptes
+- **Fichiers :** [AdminComptesComponent](FRONTEND/ega_project/src/app/admin/admin-comptes.component.ts) | [CompteController](BACKEND/ega_project/src/main/java/com/project/ega_project/controller/CompteController.java)
 
-### Fichiers Principaux
-- [`MODIFICATIONS_20260112.md`](MODIFICATIONS_20260112.md) - Vue d'ensemble des dernières modifications
-- [`BACKEND/ega_project/README.md`](BACKEND/ega_project/README.md) - Documentation backend
-- [`FRONTEND/ega_project/README.md`](FRONTEND/ega_project/README.md) - Documentation frontend
+### Suivre toutes les transactions
+- **Historique complet** : Voir toutes les transactions de tous les clients
+- **Filtrage avancé** : Rechercher par date, montant, type d'opération, client
+- **Fichier :** [AdminTransactionsComponent](FRONTEND/ega_project/src/app/admin/admin-transactions.component.ts)
 
-### Guides Spécifiques
-- [`BACKEND/ega_project/GUIDE_NETTOYAGE_BDD.md`](BACKEND/ega_project/GUIDE_NETTOYAGE_BDD.md) - Nettoyage de la base
-- [`BACKEND/ega_project/RECAPITULATIF_MODIFICATIONS_AUTH.md`](BACKEND/ega_project/RECAPITULATIF_MODIFICATIONS_AUTH.md) - Modifications auth
-- [`BACKEND/ega_project/TESTS_RAPIDES_MODIFICATIONS.md`](BACKEND/ega_project/TESTS_RAPIDES_MODIFICATIONS.md) - Tests de vérification
-
-### Documentation Projet
-- [`RECAPITULATIF_SECURITE_CLIENTS.md`](RECAPITULATIF_SECURITE_CLIENTS.md) - Sécurité complète
-- [`GUIDE_TESTS_SECURITE_CLIENTS.md`](GUIDE_TESTS_SECURITE_CLIENTS.md) - Tests de sécurité
-- [`REVUE_LOGIQUE_METIER.md`](REVUE_LOGIQUE_METIER.md) - Logique métier
-- [`INTERFACE_ADMIN.md`](INTERFACE_ADMIN.md) - Interface d'administration
-
----
-
-## 🛠️ Prérequis
-
-### Backend
-- JDK 21
-- Maven 3.9+
-- MySQL 8.x
-
-### Frontend
-- Node.js 18+
-- Angular CLI 19
+### Gérer son profil d'administrateur
+- **Modifier ses informations** : Nom, prénom, téléphone, adresse
+- **Changer son mot de passe** : Avec affichage/masquage sécurisé
+- **Fichier :** [AdminProfileComponent](FRONTEND/ega_project/src/app/admin/admin-profile.component.ts)
 
 ---
 
-## 🧪 Tests
+## 🔒 Comment la sécurité fonctionne
 
-### Tests Backend
-```bash
-cd BACKEND\ega_project
-mvn test
-```
+### Connexion sécurisée
+Quand vous vous connectez, le système crée un **jeton de session** (token) qui prouve votre identité. C'est comme un badge numérique valable 24 heures. Après 24h, vous devez vous reconnecter.
 
-### Tests Frontend
-```bash
-cd FRONTEND\ega_project
-ng test
-```
+**Comment ça marche :**
+1. Vous entrez votre email et mot de passe
+2. Le serveur vérifie vos identifiants
+3. Si c'est bon, il génère un jeton qui contient : votre nom d'utilisateur, votre rôle (client ou admin), et la date d'expiration
+4. Ce jeton est sauvegardé dans votre navigateur
 
-### Tests Manuels
-Consulter [`TESTS_MANUELS_PAS_A_PAS.md`](TESTS_MANUELS_PAS_A_PAS.md)
+**Fichiers :** [JwtUtil](BACKEND/ega_project/src/main/java/com/project/ega_project/security/JwtUtil.java) | [JwtAuthenticationFilter](BACKEND/ega_project/src/main/java/com/project/ega_project/security/JwtAuthenticationFilter.java)
 
----
+### Protection automatique
+L'application vérifie automatiquement votre jeton à chaque fois que vous faites une action. Vous n'avez rien à faire, c'est transparent pour vous.
 
-## 🌐 URLs
+**Fichier :** [AuthInterceptor](FRONTEND/ega_project/src/app/interceptors/auth.interceptor.ts)
 
-- **Backend** : http://localhost:8080
-- **Frontend** : http://localhost:4200
-- **Admin** : http://localhost:4200/admin
+### Contrôle d'accès
+Le système empêche les accès non autorisés :
+- **Pour les pages clients** : Vous devez être connecté en tant que client
+- **Pour les pages admin** : Vous devez être connecté en tant qu'administrateur
 
----
+Si vous essayez d'accéder à une page sans permission, vous êtes redirigé vers la page de connexion.
 
-## 📊 Base de Données
+**Fichiers :** [AuthGuard](FRONTEND/ega_project/src/app/guards/auth.guard.ts) | [AdminGuard](FRONTEND/ega_project/src/app/guards/admin.guard.ts)
 
-**Configuration** :
-- Host : `localhost`
-- Port : `3306`
-- Database : `ega_backing`
-- User : `root`
+### Configuration de la sécurité
+Le serveur est configuré pour :
+- Accepter les connexions depuis l'interface web (CORS activé)
+- Permettre l'accès public uniquement aux pages de connexion
+- Protéger toutes les autres pages
 
-**Script de nettoyage** : Voir section [Nettoyage de la Base de Données](#-nettoyage-de-la-base-de-données)
+**Fichier :** [SecurityConfig](BACKEND/ega_project/src/main/java/com/project/ega_project/config/SecurityConfig.java)
 
----
+### Stockage du jeton
+Votre jeton de session est sauvegardé dans votre navigateur (LocalStorage). Quand vous vous déconnectez, il est automatiquement supprimé.
 
-## 🔧 Configuration
-
-### Backend
-Modifier [`BACKEND/ega_project/src/main/resources/application.properties`](BACKEND/ega_project/src/main/resources/application.properties)
-
-### Frontend
-Modifier [`FRONTEND/ega_project/src/environments/environment.ts`](FRONTEND/ega_project/src/environments/)
+**Fichier :** [AuthService](FRONTEND/ega_project/src/app/services/auth.service.ts)
 
 ---
 
-## 📞 Support et Dépannage
+## 📊 La base de données
 
-### Logs Backend
-```bash
-cd BACKEND\ega_project
-tail -f logs/spring.log
-```
+### Ce qui est stocké
+L'application utilise MySQL pour stocker toutes les informations :
+- Les clients et leurs informations personnelles
+- Les comptes bancaires avec leur solde
+- Toutes les transactions effectuées
 
-### Diagnostics
-- [`DEBUG_PROFIL.md`](DEBUG_PROFIL.md) - Debug du profil utilisateur
-- [`DIAGNOSTIC_PROFIL.md`](DIAGNOSTIC_PROFIL.md) - Diagnostic complet
+### Numéros IBAN togolais
+Tous les numéros de compte (IBAN) respectent le format togolais : **TG53** suivi de **24 chiffres** (28 caractères au total).
 
----
+**Exemple :** TG53123456789012345678901234
 
-## 🎯 Fonctionnalités Principales
-
-### Pour les Clients
-- ✅ Inscription / Connexion
-- ✅ Gestion du profil
-- ✅ Consultation des comptes
-- ✅ Opérations (dépôt, retrait, virement)
-- ✅ Historique des transactions
-- ✅ Téléchargement de relevés PDF
-
-### Pour l'Admin
-- ✅ Vue d'ensemble des clients
-- ✅ Activation/Désactivation des clients
-- ✅ Gestion des comptes
-- ✅ Statistiques en temps réel
-- ✅ Recherche et filtrage avancés
+**Fichier de migration :** [V3__update_iban_to_togo.sql](BACKEND/ega_project/src/main/resources/db/migration/V3__update_iban_to_togo.sql)
 
 ---
 
-## 🏗️ Architecture
+## 💻 Technologies utilisées
 
-```
-Frontend (Angular) → HTTP → Backend (Spring Boot) → MySQL
-                              ↓
-                           JWT Auth
-```
+- **Backend (Serveur)** : Spring Boot - Framework Java pour créer le serveur
+- **Frontend (Interface)** : Angular 18 - Framework JavaScript pour créer l'interface web
+- **Base de données** : MySQL - Stocke toutes les données de l'application
 
 ---
 
-## 📝 Changelog
-
-### 12 janvier 2026
-- ✅ Réduction durée token JWT : 7j → 24h
-- ✅ Confirmation statut actif par défaut
-- ✅ Création scripts de nettoyage BDD
-- ✅ Documentation complète
-
-Voir [`MODIFICATIONS_20260112.md`](MODIFICATIONS_20260112.md) pour les détails.
-
----
-
-## 📄 Licence
-
-Projet académique - JEE
-
----
-
-**Dernière mise à jour** : 12 janvier 2026
+**Dernière mise à jour** : 23 janvier 2026

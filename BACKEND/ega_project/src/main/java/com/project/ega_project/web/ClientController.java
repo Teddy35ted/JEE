@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.project.ega_project.dto.ClientDTO;
 import com.project.ega_project.dto.CreateClientRequest;
+import com.project.ega_project.dto.UpdateClientRequest;
 import com.project.ega_project.entity.Utilisateur;
 import com.project.ega_project.exception.NotFoundException;
 import com.project.ega_project.repository.UtilisateurRepository;
@@ -64,7 +65,7 @@ public class ClientController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ClientDTO> update(@PathVariable Long id, @Valid @RequestBody CreateClientRequest req) {
+    public ResponseEntity<ClientDTO> update(@PathVariable Long id, @Valid @RequestBody UpdateClientRequest req) {
         return ResponseEntity.ok(clientService.update(id, req));
     }
 

@@ -31,3 +31,26 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment Variables & Secrets ###
+# IMPORTANT: Never commit these files!
+.env
+.env.local
+.env.*.local
+*.secret
+*.key
+
+### Application Logs ###
+logs/
+*.log
+*.log.*
+
+### Database ###
+*.db
+*.sqlite
+*.h2.db
+
+### OS Files ###
+.DS_Store
+Thumbs.db
+desktop.ini

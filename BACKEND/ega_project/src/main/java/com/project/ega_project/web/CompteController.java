@@ -35,13 +35,30 @@ public class CompteController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")  // SECURITY FIX: Only admins can list all accounts
     public ResponseEntity<List<CompteDTO>> listAll() {
         return ResponseEntity.ok(compteService.listAll());
     }
 
     @GetMapping("/{numeroIban}")
-    public ResponseEntity<CompteDTO> get(@PathVariable String numeroIban) {
-        return ResponseEntity.ok(compteService.getByIban(numeroIban));
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")  // SECURITY FIX: Require authentication
+    public ResponseEntity<CompteDTO> get(@PathVariable String numeroIban, Authentication authentication) {
+        CompteDTO compte = compteService.getByIban(numeroIban);
+        
+        // SECURITY FIX: Verify ownership for non-admin users
+        Utilisateur u = utilisateurRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new NotFoundException("Utilisateur non trouvé"));
+        
+        if (u.getRole() != null && u.getRole().name().equals("ROLE_CLIENT")) {
+            if (u.getClient() == null) {
+                throw new NotFoundException("Aucun client associé à cet utilisateur");
+            }
+            if (!compte.clientId().equals(u.getClient().getId())) {
+                throw new NotFoundException("Ce compte ne vous appartient pas");
+            }
+        }
+        
+        return ResponseEntity.ok(compte);
     }
 
     @GetMapping("/{numeroIban}/details")
@@ -85,11 +102,26 @@ public class CompteController {
     }
 
     @GetMapping("/client/{clientId}")
-    public ResponseEntity<List<CompteDTO>> comptesByClient(@PathVariable Long clientId) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")  // SECURITY FIX: Require authentication
+    public ResponseEntity<List<CompteDTO>> comptesByClient(@PathVariable Long clientId, Authentication authentication) {
+        // SECURITY FIX: Verify ownership for non-admin users
+        Utilisateur u = utilisateurRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new NotFoundException("Utilisateur non trouvé"));
+        
+        if (u.getRole() != null && u.getRole().name().equals("ROLE_CLIENT")) {
+            if (u.getClient() == null) {
+                throw new NotFoundException("Aucun client associé à cet utilisateur");
+            }
+            if (!clientId.equals(u.getClient().getId())) {
+                throw new NotFoundException("Vous ne pouvez pas accéder aux comptes d'un autre client");
+            }
+        }
+        
         return ResponseEntity.ok(compteService.getByClient(clientId));
     }
 
     @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")  // SECURITY FIX: Require authentication
     public ResponseEntity<List<CompteDTO>> myComptes(Authentication authentication) {
         Utilisateur u = utilisateurRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new NotFoundException("Utilisateur non trouvé"));

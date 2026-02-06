@@ -20,5 +20,7 @@ public record CreateClientRequest(
         @Pattern(regexp = "^(?:\\+?\\d{1,3})? ?(?:\\d{2}[ -]?){4,6}\\d{2}$", message = "Format de téléphone invalide") String telephone,
         @NotBlank(message = "L'email est obligatoire")
         @Email(message = "Format d'email invalide") String email,
-        String nationalite
+        String nationalite,
+        @NotBlank(message = "Le nom d'utilisateur est obligatoire") String username,
+        @NotBlank(message = "Le mot de passe est obligatoire") String password
 ) {}

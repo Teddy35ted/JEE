@@ -44,6 +44,10 @@ public class Utilisateur {
 
     private boolean enabled = true;
 
+    private String resetToken;
+
+    private java.time.LocalDateTime resetTokenExpiry;
+
     @OneToOne
     @JoinColumn(name = "client_id")
     private Client client;
@@ -97,6 +101,22 @@ public class Utilisateur {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public String getResetToken() {
+        return resetToken;
+    }
+
+    public void setResetToken(String resetToken) {
+        this.resetToken = resetToken;
+    }
+
+    public java.time.LocalDateTime getResetTokenExpiry() {
+        return resetTokenExpiry;
+    }
+
+    public void setResetTokenExpiry(java.time.LocalDateTime resetTokenExpiry) {
+        this.resetTokenExpiry = resetTokenExpiry;
     }
 
     public Client getClient() {

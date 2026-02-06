@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,22 +34,25 @@ public class OperationController {
 
     @PostMapping("/depot")
     @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")
-    public ResponseEntity<Void> depot(@Valid @RequestBody DepotRequest req) {
-        operationService.depot(req);
+    public ResponseEntity<Void> depot(@Valid @RequestBody DepotRequest req, Authentication authentication) {
+        // SECURITY FIX: Pass authenticated username for ownership verification
+        operationService.depot(req, authentication.getName());
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/retrait")
     @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")
-    public ResponseEntity<Void> retrait(@Valid @RequestBody RetraitRequest req) {
-        operationService.retrait(req);
+    public ResponseEntity<Void> retrait(@Valid @RequestBody RetraitRequest req, Authentication authentication) {
+        // SECURITY FIX: Pass authenticated username for ownership verification
+        operationService.retrait(req, authentication.getName());
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/virement")
     @PreAuthorize("hasAnyRole('ADMIN', 'CLIENT')")
-    public ResponseEntity<Void> virement(@Valid @RequestBody VirementRequest req) {
-        operationService.virement(req);
+    public ResponseEntity<Void> virement(@Valid @RequestBody VirementRequest req, Authentication authentication) {
+        // SECURITY FIX: Pass authenticated username for ownership verification
+        operationService.virement(req, authentication.getName());
         return ResponseEntity.ok().build();
     }
 

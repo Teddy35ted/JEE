@@ -3,9 +3,8 @@ package com.project.ega_project.service;
 import java.security.SecureRandom;
 import java.util.List;
 
-import org.iban4j.CountryCode;
-import org.iban4j.Iban;
-import org.iban4j.IbanUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +26,9 @@ import com.project.ega_project.repository.TransactionRepository;
 @Service
 @Transactional
 public class CompteService {
+    
+    private static final Logger log = LoggerFactory.getLogger(CompteService.class);
+    
     private final CompteRepository compteRepository;
     private final ClientRepository clientRepository;
     private final TransactionRepository transactionRepository;
@@ -51,18 +53,19 @@ public class CompteService {
     }
 
     public CompteDetailDTO getDetailsByIban(String numeroIban) {
-        System.out.println("🔍 CompteService.getDetailsByIban - Début pour IBAN: " + numeroIban);
+        // SECURITY FIX: Use proper logging instead of System.out
+        log.debug("Fetching account details for IBAN: {}", numeroIban);
         
         Compte compte = compteRepository.findByNumeroCompte(numeroIban)
                 .orElseThrow(() -> new NotFoundException("Compte non trouvé"));
         
-        System.out.println("✅ Compte trouvé - ID: " + compte.getId());
+        log.debug("Account found - ID: {}", compte.getId());
         
         // Récupérer l'historique des transactions
         List<Transaction> transactions = transactionRepository
                 .findByCompteSource_NumeroCompteOrCompteDestination_NumeroCompte(numeroIban, numeroIban);
         
-        System.out.println("📊 Nombre de transactions trouvées: " + transactions.size());
+        log.debug("Found {} transactions for account", transactions.size());
         
         // Convertir en DTO
         List<TransactionDTO> historique = transactions.stream()
@@ -85,7 +88,7 @@ public class CompteService {
                 historique
         );
         
-        System.out.println("✅ CompteDetailDTO créé avec succès");
+        log.debug("CompteDetailDTO created successfully");
         return result;
     }
 
@@ -116,7 +119,8 @@ public class CompteService {
         };
         
         String iban = generateUniqueIban();
-        IbanUtil.validate(iban);
+        // Note: IbanUtil.validate() est retiré car iban4j ne supporte pas TG (Togo)
+        // L'IBAN est généré manuellement au format togolais: TG53 + 24 chiffres
         compte.setNumeroCompte(iban);
         compte.setTypeCompte(req.typeCompte());
         compte.setProprietaire(client);
@@ -151,14 +155,11 @@ public class CompteService {
         String iban;
         int attempts = 0;
         do {
-            // Generate a valid NL IBAN using known bank code and random account
-            String account = randomDigits(10);
-            iban = new Iban.Builder()
-                    .countryCode(CountryCode.NL)
-                    .bankCode("ABNA")
-                    .accountNumber(account)
-                    .build()
-                    .toString();
+            // Générer un IBAN togolais (TG)
+            // Format: TG53 XXXX XXXX XXXX XXXX XXXX (28 caractères)
+            // TG = code pays Togo, 53 = clé de contrôle fixe, puis 24 chiffres
+            String accountNumber = randomDigits(24);
+            iban = "TG53" + accountNumber;
             attempts++;
             if (attempts > 10) throw new RuntimeException("Generation IBAN échouée");
         } while (compteRepository.findByNumeroCompte(iban).isPresent());

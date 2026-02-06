@@ -76,7 +76,7 @@ Par défaut l'API écoute sur `http://localhost:8080`.
 - Fichiers projet : `CORRECTIONS_*.md`, `GUIDE_TESTS_*.md`, `RECAPITULATIF_*.md` (dans le dossier racine)
 
 ## Notes
-- IBAN généré via `iban4j` (FR) et validé.
+- IBAN généré automatiquement au format togolais: TG53 + 24 chiffres (28 caractères)
 - PDF généré via iText 5 (relevé période).
 - Solde initial à 0.0 lors de la création du compte.
 
